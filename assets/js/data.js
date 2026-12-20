@@ -12,7 +12,8 @@ window.portfolioData = {
     email: "muhdazimm21@gmail.com",
     whatsapp: "https://wa.me/60135724995",
     linkedin: "https://www.linkedin.com/in/muhdazim21",
-    github: "https://github.com/muhdazimm21"
+    github: "https://github.com/muhdazimm21",
+    portfolio: "https://muhdazimm21.github.io/Portfolio/"
   },
 
   // --- Hero Section ---
@@ -37,14 +38,19 @@ window.portfolioData = {
   // --- Resume: Experience ---
   experience: [
     {
-      title: "Technical Support Engineer",
+      title: "Technical Support Engineer (Protege)",
       company: "Weststar Engineering",
-      period: "December 2025 – Present",
-      type: "Full-time",
+      period: "December 2025 – November 2026",
+      type: "Contract",
       description: [
-        "Serving as a Resident Engineer on the client side as SPOC, supporting Enterprise Service Management (ESM) migration and deployment.",
-        "Performed troubleshooting for Access Control systems and prepared technical documentation, including reports and system records.",
-        "Prepared RCA, PM, and SOP documentation."
+        "Support enterprise IT project activities involving BMC Helix Enterprise Service Management (ESM) implementation for KWAP, covering technical coordination, requirements and project documentation.",
+        "Assist in reviewing and documenting BMC Helix ITSM requirements, including Incident, Problem, Change, Service Level Management (SLM), Knowledge Management and Service Catalog.",
+        "Explore BMC Helix ITSM and Digital Workplace demonstration environments to understand system functionalities, modules and administrative features.",
+        "Prepare KWAP-themed Digital Workplace UI design references and visual concepts to support portal customization and user experience discussions.",
+        "Assist in coordinating and documenting IT Asset Management (ITAM), CMDB and BMC Discovery requirements, including asset information and infrastructure connectivity.",
+        "Support IGARD project activities covering Identity Governance (IGA), Access Management (AM), Privileged Access Management (PAM), Microsoft Entra ID and access governance requirements.",
+        "Assist in reviewing technical and functional design documents, including Solution Design Documents (SDD), High-Level Design (HLD), Low-Level Design (LLD) and integration specifications.",
+        "Maintain project action registers, requirements trackers and technical documentation while coordinating follow-ups with project managers, business stakeholders and technical teams."
       ]
     },
     {

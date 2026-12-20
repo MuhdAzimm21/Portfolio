@@ -29,12 +29,53 @@
   button { padding: 10px 20px; border: none; background: #000; color: #fff; cursor: pointer; font-weight: 600; transition: 0.3s; }
   button:hover { background: #333; }
 
-  @media print {
-    body { background: white; }
-    .container { width: 100%; margin: 0; padding: 0; box-shadow: none; }
-    .download-btn { display: none; }
-    @page { size: A4; margin: 15mm; }
-    .section { break-inside: avoid; }
+@media print {
+  body {
+    background: white;
+    margin: 0;
+    padding: 0;
+  }
+
+  .container {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .download-btn {
+    display: none;
+  }
+
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+
+  /* Allow sections to continue naturally across pages */
+  .section {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  /* Keep individual job and education entries together where possible */
+  #experience > div,
+  #education > div {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Avoid separating headings from their content */
+  h2 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  p, li {
+    orphans: 3;
+    widows: 3;
+  }
   }
 </style>
 </head>
@@ -102,7 +143,9 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!data) return;
 
   document.getElementById("name").textContent = data.name;
-  document.getElementById("contact").textContent = `${data.contact.email} | ${data.contact.phone} | ${data.location}`;
+  document.getElementById("contact").innerHTML = `${data.contact.email} | ${data.contact.phone} | ${data.location} | <br> Portfolio :  <a href="${data.contact.portfolio}" target="_blank" rel="noopener noreferrer">
+    https://muhdazimm21.github.io/Portfolio/
+  </a>`;
   document.getElementById("summary").textContent = data.about.bio; // Using bio as summary
 
   const renderList = (arr) => `<ul>${arr.map(item => `<li>${item}</li>`).join('')}</ul>`;
