@@ -335,98 +335,166 @@
         'filter-creative': 'Creative'
       };
 
-      const renderPreviewMedia = (p) => {
-        const fallbackImg = `<img class="pf-preview-img" src="${p.image}" alt="${p.title}" loading="lazy">`;
+      const getActionLinkAttrs = (p) => (p.type === 'video' || p.type === 'image')
+        ? `class="pf-action-btn glightbox" data-gallery="portfolio-gallery" data-type="${p.type}"`
+        : 'class="pf-action-btn" target="_blank" rel="noopener noreferrer"';
+
+      const renderPreviewMedia = (p, imgClass, videoClass, isDesktop = false) => {
         if (p.type === 'link' && p.link && /^https?:\/\//i.test(p.link)) {
+          const encodedUrl = encodeURIComponent(p.link);
+          const mshotsDims = isDesktop ? 'w=1280&h=800' : 'w=800&h=500';
+          const microlinkUrl = `https://api.microlink.io/?url=${encodedUrl}&screenshot=true&meta=false&embed=screenshot.url`;
+          const mshotsUrl = `https://s0.wordpress.com/mshots/v1/${encodedUrl}?${mshotsDims}`;
+          const fallbackImg = p.image || '';
           return `
-            <div class="pf-preview-wrap pf-preview-live">
-              ${fallbackImg}
-              <iframe
-                class="pf-preview-iframe"
-                src="${p.link}"
-                title="${p.title} live preview"
-                loading="lazy"
-                tabindex="-1"
-                scrolling="no"
-                referrerpolicy="no-referrer"
-                sandbox="allow-scripts allow-same-origin"
-              ></iframe>
-            </div>
+            <img
+              class="${imgClass}"
+              src="${microlinkUrl}"
+              alt="${p.title} live preview"
+              loading="lazy"
+              data-fallback-mshot="${mshotsUrl}"
+              data-fallback-img="${fallbackImg}"
+              onerror="if(!this.dataset.triedMshot){this.dataset.triedMshot='1';this.src=this.dataset.fallbackMshot;}else if(this.dataset.fallbackImg&&!this.dataset.triedLocal){this.dataset.triedLocal='1';this.src=this.dataset.fallbackImg;}else{this.style.display='none';}"
+            >
           `;
         }
-        return `<div class="pf-preview-wrap">${fallbackImg}</div>`;
+        if (p.type === 'video' && p.link) {
+          return `
+            <video
+              class="${videoClass}"
+              src="${p.link}"
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="metadata"
+            ></video>
+          `;
+        }
+        return `<img class="${imgClass}" src="${p.image}" alt="${p.title}" loading="lazy">`;
       };
 
-      portfolioRoot.innerHTML = data.projects.map(p => {
-        const categoryLabel = categoryLabels[p.category] || 'Project';
-        const linkAttrs = (p.type === 'video' || p.type === 'image')
-          ? `class="pf-action-btn glightbox" data-gallery="portfolio-gallery" data-type="${p.type}"`
-          : 'class="pf-action-btn" target="_blank" rel="noopener noreferrer"';
+      const renderDesktopPreviewMedia = (p) => `
+        <div class="pf-preview-wrap">
+          ${renderPreviewMedia(p, 'pf-preview-img', 'pf-preview-video', true)}
+        </div>
+      `;
 
-        return `
-          <div class="col-lg-4 col-md-6 portfolio-item isotope-item ${p.category}">
-            <div class="pf-card" tabindex="0">
-              <div class="pf-card-content">
-                <div class="pf-card-back">
-                  <div class="pf-card-back-content">
-                    ${renderPreviewMedia(p)}
-                    <div class="pf-card-back-overlay">
-                      <span class="pf-badge">${categoryLabel}</span>
-                      <div class="pf-back-meta">
-                        <h3 class="pf-back-title">${p.title}</h3>
-                        <span class="pf-hover-hint">Hover Me</span>
+      const renderDesktopPortfolio = () => {
+        portfolioRoot.innerHTML = data.projects.map(p => {
+          const categoryLabel = categoryLabels[p.category] || 'Project';
+          const linkAttrs = getActionLinkAttrs(p);
+
+          return `
+            <div class="col-lg-4 col-md-6 portfolio-item isotope-item ${p.category}">
+              <div class="pf-card" tabindex="0">
+                <div class="pf-card-content">
+                  <div class="pf-card-back">
+                    <div class="pf-card-back-content">
+                      ${renderDesktopPreviewMedia(p)}
+                      <div class="pf-card-back-overlay">
+                        <span class="pf-badge">${categoryLabel}</span>
+                        <div class="pf-back-meta">
+                          <h3 class="pf-back-title">${p.title}</h3>
+                          <span class="pf-hover-hint">Hover Me</span>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-                <div class="pf-card-front">
-                  <div class="pf-card-img" aria-hidden="true">
-                    <div class="pf-circle"></div>
-                    <div class="pf-circle pf-circle-right"></div>
-                    <div class="pf-circle pf-circle-bottom"></div>
-                  </div>
-                  <div class="pf-card-front-content">
-                    <small class="pf-badge">${categoryLabel}</small>
-                    <div class="pf-description">
-                      <div class="pf-title-row">
-                        <p class="pf-title">
-                          <strong>${p.title}</strong>
-                        </p>
-                        <svg class="pf-bookmark" fill-rule="nonzero" height="15px" width="15px" viewBox="0,0,256,256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                          <g fill-rule="nonzero" fill="#20c997">
-                            <g transform="scale(8,8)">
-                              <path d="M25,27l-9,-6.75l-9,6.75v-23h18z"></path>
+                  <div class="pf-card-front">
+                    <div class="pf-card-img" aria-hidden="true">
+                      <div class="pf-circle"></div>
+                      <div class="pf-circle pf-circle-right"></div>
+                      <div class="pf-circle pf-circle-bottom"></div>
+                    </div>
+                    <div class="pf-card-front-content">
+                      <small class="pf-badge">${categoryLabel}</small>
+                      <div class="pf-description">
+                        <div class="pf-title-row">
+                          <p class="pf-title">
+                            <strong>${p.title}</strong>
+                          </p>
+                          <svg class="pf-bookmark" fill-rule="nonzero" height="15px" width="15px" viewBox="0,0,256,256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <g fill-rule="nonzero" fill="#20c997">
+                              <g transform="scale(8,8)">
+                                <path d="M25,27l-9,-6.75l-9,6.75v-23h18z"></path>
+                              </g>
                             </g>
-                          </g>
-                        </svg>
-                      </div>
-                      <p class="pf-desc-text">${p.description}</p>
-                      <div class="pf-card-footer">
-                        <a href="${p.link}" ${linkAttrs}>${p.linkText}</a>
+                          </svg>
+                        </div>
+                        <p class="pf-desc-text">${p.description}</p>
+                        <div class="pf-card-footer">
+                          <a href="${p.link}" ${linkAttrs}>${p.linkText}</a>
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-        `;
-      }).join('');
-
-      const scalePortfolioPreviews = () => {
-        const viewportW = 1280;
-        const viewportH = 800;
-        portfolioRoot.querySelectorAll('.pf-preview-live').forEach((wrap) => {
-          const rect = wrap.getBoundingClientRect();
-          if (rect.width > 0 && rect.height > 0) {
-            const scale = Math.max(rect.width / viewportW, rect.height / viewportH);
-            wrap.style.setProperty('--pf-iframe-scale', scale.toFixed(4));
-          }
-        });
+          `;
+        }).join('');
       };
 
-      scalePortfolioPreviews();
-      window.addEventListener('resize', scalePortfolioPreviews);
+      const renderMobilePreviewMedia = (p) => renderPreviewMedia(p, 'pf-mobile-img', 'pf-mobile-video', false);
+
+      const renderMobilePortfolio = () => {
+        portfolioRoot.innerHTML = data.projects.map(p => {
+          const categoryLabel = categoryLabels[p.category] || 'Project';
+          const linkAttrs = getActionLinkAttrs(p);
+
+          return `
+            <div class="col-12 portfolio-item isotope-item ${p.category}">
+              <article class="pf-mobile-card">
+                <div class="pf-mobile-media">
+                  ${renderMobilePreviewMedia(p)}
+                  <span class="pf-badge pf-mobile-badge">${categoryLabel}</span>
+                </div>
+                <div class="pf-mobile-body">
+                  <div class="pf-title-row">
+                    <h3 class="pf-mobile-title">${p.title}</h3>
+                    <svg class="pf-bookmark" fill-rule="nonzero" height="15px" width="15px" viewBox="0,0,256,256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                      <g fill-rule="nonzero" fill="#20c997">
+                        <g transform="scale(8,8)">
+                          <path d="M25,27l-9,-6.75l-9,6.75v-23h18z"></path>
+                        </g>
+                      </g>
+                    </svg>
+                  </div>
+                  <p class="pf-mobile-desc">${p.description}</p>
+                  <div class="pf-mobile-footer">
+                    <a href="${p.link}" ${linkAttrs}>${p.linkText}</a>
+                  </div>
+                </div>
+              </article>
+            </div>
+          `;
+        }).join('');
+      };
+
+      let currentPortfolioMode = null;
+      const syncPortfolioView = () => {
+        const nextMode = window.innerWidth <= 768 ? 'mobile' : 'desktop';
+        if (nextMode === currentPortfolioMode) return;
+
+        currentPortfolioMode = nextMode;
+        if (nextMode === 'mobile') {
+          renderMobilePortfolio();
+        } else {
+          renderDesktopPortfolio();
+        }
+
+        if (typeof GLightbox !== 'undefined' && window.portfolioLightboxInit) {
+          GLightbox({ selector: '.glightbox' });
+        }
+        if (window.portfolioIsotope) {
+          window.portfolioIsotope.reloadItems();
+          window.portfolioIsotope.arrange();
+        }
+      };
+
+      syncPortfolioView();
+      window.addEventListener('resize', syncPortfolioView);
     }
 
     // --- 5. Certificates Section ---
@@ -607,7 +675,10 @@
       }
 
       // GLightbox
-      if (typeof GLightbox !== 'undefined') GLightbox({ selector: '.glightbox' });
+      if (typeof GLightbox !== 'undefined') {
+        GLightbox({ selector: '.glightbox' });
+        window.portfolioLightboxInit = true;
+      }
 
       // Isotope
       document.querySelectorAll('.isotope-layout').forEach(function(isotopeItem) {
@@ -618,6 +689,7 @@
             filter: '*',
             sortBy: 'original-order'
           });
+          window.portfolioIsotope = initIsotope;
 
           isotopeItem.querySelectorAll('.isotope-filters li').forEach(function(filters) {
             filters.addEventListener('click', function() {

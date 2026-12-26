@@ -329,6 +329,33 @@ window.portfolioData = {
       type: "link"
     },
     {
+      title: "Monthly Finance Tracker",
+      category: "filter-development",
+      image: "assets/img/portfolio/portfolio-7.png",
+      description: "A web-based personal finance and budgeting dashboard designed to track monthly income, expenses, and upcoming payments. Features budget allocation for needs, wants, and savings, along with financial health indicators and urgent notifications to support better financial management.",
+      link: "https://muhdazimm21.github.io/MonthlyTracker/",
+      linkText: "Live Preview",
+      type: "link"
+    },
+    {
+      title: "Universal File Previewer",
+      category: "filter-development",
+      image: "assets/img/portfolio/portfolio-8.png",
+      description: "A productivity-focused Chrome browser extension that allows users to preview PDF, Word, Excel, ZIP archives, and source code files directly within the browser's side panel without downloading them first. Features right-click file preview, syntax highlighting for over 15 code formats, and cross-origin file access support.",
+      link: "https://muhdazimm21.github.io/R-Zym-Preview/",
+      linkText: "Live Preview",
+      type: "link"
+    },
+    {
+      title: "Digital Wedding Invitation",
+      category: "filter-development",
+      image: "assets/img/portfolio/portfolio-9.png",
+      description: "A responsive web-based wedding invitation designed to digitalise traditional wedding cards. Features an interactive invitation opening, wedding couple and event details, venue information, and an integrated RSVP form for guests to confirm attendance, specify guest count, and leave personal wishes.",
+      link: "https://muhdazimm21.github.io/ecard/",
+      linkText: "Live Preview",
+      type: "link"
+    },
+    {
       title: "Power BI Dashboard",
       category: "filter-digital",
       image: "assets/img/portfolio/portfolio-5.png",
