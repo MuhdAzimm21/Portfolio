@@ -329,26 +329,104 @@
     // --- 5. Portfolio Section ---
     const portfolioRoot = document.getElementById('portfolio-root');
     if (portfolioRoot) {
-      portfolioRoot.innerHTML = data.projects.map(p => `
-        <div class="col-lg-4 col-md-6 portfolio-item isotope-item ${p.category}">
-          <div class="portfolio-card">
-            <div class="face face1">
-              <div class="content">
-                <img src="${p.image}" alt="${p.title}">
-                <h3>${p.title}</h3>
-              </div>
+      const categoryLabels = {
+        'filter-development': 'Development',
+        'filter-digital': 'Digital',
+        'filter-creative': 'Creative'
+      };
+
+      const renderPreviewMedia = (p) => {
+        const fallbackImg = `<img class="pf-preview-img" src="${p.image}" alt="${p.title}" loading="lazy">`;
+        if (p.type === 'link' && p.link && /^https?:\/\//i.test(p.link)) {
+          return `
+            <div class="pf-preview-wrap pf-preview-live">
+              ${fallbackImg}
+              <iframe
+                class="pf-preview-iframe"
+                src="${p.link}"
+                title="${p.title} live preview"
+                loading="lazy"
+                tabindex="-1"
+                scrolling="no"
+                referrerpolicy="no-referrer"
+                sandbox="allow-scripts allow-same-origin"
+              ></iframe>
             </div>
-            <div class="face face2">
-              <div class="content">
-                <p>${p.description}</p>
-                <a href="${p.link}" ${p.type === 'video' || p.type === 'image' ? `class="glightbox" data-gallery="portfolio-gallery" data-type="${p.type}"` : 'target="_blank"'}>
-                  ${p.linkText}
-                </a>
+          `;
+        }
+        return `<div class="pf-preview-wrap">${fallbackImg}</div>`;
+      };
+
+      portfolioRoot.innerHTML = data.projects.map(p => {
+        const categoryLabel = categoryLabels[p.category] || 'Project';
+        const linkAttrs = (p.type === 'video' || p.type === 'image')
+          ? `class="pf-action-btn glightbox" data-gallery="portfolio-gallery" data-type="${p.type}"`
+          : 'class="pf-action-btn" target="_blank" rel="noopener noreferrer"';
+
+        return `
+          <div class="col-lg-4 col-md-6 portfolio-item isotope-item ${p.category}">
+            <div class="pf-card" tabindex="0">
+              <div class="pf-card-content">
+                <div class="pf-card-back">
+                  <div class="pf-card-back-content">
+                    ${renderPreviewMedia(p)}
+                    <div class="pf-card-back-overlay">
+                      <span class="pf-badge">${categoryLabel}</span>
+                      <div class="pf-back-meta">
+                        <h3 class="pf-back-title">${p.title}</h3>
+                        <span class="pf-hover-hint">Hover Me</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="pf-card-front">
+                  <div class="pf-card-img" aria-hidden="true">
+                    <div class="pf-circle"></div>
+                    <div class="pf-circle pf-circle-right"></div>
+                    <div class="pf-circle pf-circle-bottom"></div>
+                  </div>
+                  <div class="pf-card-front-content">
+                    <small class="pf-badge">${categoryLabel}</small>
+                    <div class="pf-description">
+                      <div class="pf-title-row">
+                        <p class="pf-title">
+                          <strong>${p.title}</strong>
+                        </p>
+                        <svg class="pf-bookmark" fill-rule="nonzero" height="15px" width="15px" viewBox="0,0,256,256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                          <g fill-rule="nonzero" fill="#20c997">
+                            <g transform="scale(8,8)">
+                              <path d="M25,27l-9,-6.75l-9,6.75v-23h18z"></path>
+                            </g>
+                          </g>
+                        </svg>
+                      </div>
+                      <p class="pf-desc-text">${p.description}</p>
+                      <div class="pf-card-footer">
+                        <a href="${p.link}" ${linkAttrs}>${p.linkText}</a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
+
+      const scalePortfolioPreviews = () => {
+        const viewportW = 1280;
+        const viewportH = 800;
+        portfolioRoot.querySelectorAll('.pf-preview-live').forEach((wrap) => {
+          const rect = wrap.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            const scale = Math.max(rect.width / viewportW, rect.height / viewportH);
+            wrap.style.setProperty('--pf-iframe-scale', scale.toFixed(4));
+          }
+        });
+      };
+
+      scalePortfolioPreviews();
+      window.addEventListener('resize', scalePortfolioPreviews);
     }
 
     // --- 5. Certificates Section ---
